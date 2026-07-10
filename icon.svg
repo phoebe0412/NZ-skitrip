@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="2026 紐西蘭滑雪行程">
+  <rect width="512" height="512" rx="96" fill="#111a21"/>
+  <path d="M80 348 190 188l74 104 44-64 124 120H80Z" fill="#f4f7f4"/>
+  <path d="M190 188 264 292l-38-14-26 36-38-53-82 87h352L308 228l-44 64-74-104Z" fill="#ff5b2e"/>
+  <path d="M112 372h288" stroke="#ffffff" stroke-width="26" stroke-linecap="round"/>
+  <path d="M158 405h196" stroke="#ffffff" stroke-width="18" stroke-linecap="round"/>
+</svg>

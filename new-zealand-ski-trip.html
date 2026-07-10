@@ -1,0 +1,1241 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a21">
+  <meta name="description" content="2026 紐西蘭滑雪行程網頁 App，包含行程表、聯絡資訊與費用。">
+  <link rel="manifest" href="./site.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <title>2026 紐西蘭滑雪行程</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f4f7f4;
+      --muted: #9eaaa8;
+      --line: rgba(244, 247, 244, .10);
+      --panel: #1b252d;
+      --panel-2: #121b23;
+      --soft: rgba(244, 247, 244, .08);
+      --soft-blue: #2a3943;
+      --accent: #ff5b2e;
+      --accent-dark: #111a21;
+      --green: #f4f7f4;
+      --gold: #ff7a45;
+      --shadow: 0 28px 80px rgba(0, 0, 0, .42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: #111a21;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif;
+      background:
+        linear-gradient(180deg, rgba(17, 26, 33, .94), rgba(12, 19, 25, .98)),
+        #111a21;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .hero {
+      position: relative;
+      width: 100%;
+      min-height: 640px;
+      display: grid;
+      align-items: end;
+      margin: 0 auto;
+      padding: 110px max(32px, calc((100vw - 1120px) / 2)) 96px;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(10, 16, 20, .08), rgba(10, 16, 20, .76) 82%, #111a21 100%),
+        linear-gradient(90deg, rgba(10, 16, 20, .80), rgba(10, 16, 20, .16) 58%, rgba(10, 16, 20, .52)),
+        url("./assets/banner-mountain.jpeg") center 62% / cover;
+      color: var(--ink);
+      box-shadow: var(--shadow);
+    }
+
+    .hero::before {
+      content: "NZ SKI ROUTE";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1120px, calc(100% - 28px));
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+      background: rgba(13, 18, 23, .94);
+      color: rgba(244, 247, 244, .76);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .12em;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, .34);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(120deg, rgba(255, 91, 46, .16), transparent 28%),
+        linear-gradient(0deg, rgba(17, 26, 33, .46), transparent 34%);
+      pointer-events: none;
+    }
+
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      margin: 0 0 16px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: rgba(244, 247, 244, .78);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 620px;
+      font-size: clamp(44px, 7vw, 82px);
+      font-weight: 900;
+      line-height: .98;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+
+    .hero p {
+      max-width: 580px;
+      margin: 20px 0 0;
+      color: rgba(244, 247, 244, .78);
+      font-size: clamp(14px, 1.5vw, 17px);
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      width: min(620px, 100%);
+    }
+
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      width: min(1120px, calc(100% - 56px));
+      margin: -24px auto 56px;
+      background: rgba(14, 20, 26, .94);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, .38);
+    }
+
+    nav {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(130px, 1fr));
+      overflow-x: auto;
+    }
+
+    nav button,
+    .day-tabs button,
+    .contact-tabs button {
+      appearance: none;
+      border: 0;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    nav button {
+      min-height: 54px;
+      padding: 12px 18px;
+      border-right: 1px solid var(--line);
+      background: rgba(244, 247, 244, .02);
+      color: rgba(244, 247, 244, .70);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    nav button:last-child {
+      border-right: 0;
+    }
+
+    nav button:hover,
+    nav button:focus,
+    nav button[aria-selected="true"] {
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+    }
+
+    main {
+      width: min(1120px, calc(100% - 56px));
+      margin: 0 auto;
+      padding: 0 0 86px;
+      background: transparent;
+    }
+
+    .tab-panel {
+      margin-top: 42px;
+    }
+
+    .tab-panel:first-child {
+      margin-top: 0;
+    }
+
+    .tab-panel[hidden],
+    .day-group[hidden],
+    .contact-category[hidden] {
+      display: none;
+    }
+
+    .section-head {
+      min-height: 230px;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 0;
+      padding: 34px;
+      background:
+        linear-gradient(90deg, rgba(15, 24, 30, .94), rgba(15, 24, 30, .56)),
+        url("https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1600&q=84") center 48% / cover;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0;
+      max-width: 620px;
+      font-size: clamp(34px, 5vw, 58px);
+      font-weight: 300;
+      line-height: 1.03;
+      letter-spacing: 0;
+    }
+
+    .section-note {
+      max-width: 360px;
+      margin: 0;
+      color: rgba(244, 247, 244, .70);
+      font-size: 14px;
+      text-align: right;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      margin: 0;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .metric,
+    .contact-card,
+    .ski-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .metric {
+      min-height: 150px;
+      padding: 26px;
+      border: 0;
+      border-right: 1px solid var(--line);
+      background:
+        linear-gradient(145deg, rgba(255, 91, 46, .10), transparent 48%),
+        #19232b;
+    }
+
+    .metric:last-child {
+      border-right: 0;
+    }
+
+    .metric span {
+      display: block;
+      color: rgba(244, 247, 244, .62);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 12px;
+      color: var(--accent);
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 300;
+      line-height: 1.1;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: #172129;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      min-width: 920px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      color: rgba(244, 247, 244, .82);
+      font-size: 15px;
+    }
+
+    th {
+      background: rgba(255, 91, 46, .10);
+      color: rgba(244, 247, 244, .70);
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .amount {
+      color: var(--accent);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .total-row td {
+      background: rgba(255, 91, 46, .16);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .day-tabs,
+    .contact-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+      gap: 0;
+      overflow-x: auto;
+      margin: 0;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .day-tabs button,
+    .contact-tabs button {
+      min-height: 48px;
+      padding: 10px 12px;
+      border-right: 1px solid var(--line);
+      background: rgba(244, 247, 244, .04);
+      color: rgba(244, 247, 244, .68);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+
+    .day-tabs button:hover,
+    .day-tabs button:focus,
+      .day-tabs button[aria-selected="true"],
+    .contact-tabs button:hover,
+    .contact-tabs button:focus,
+    .contact-tabs button[aria-selected="true"] {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .day-group {
+      display: grid;
+      grid-template-columns: 170px minmax(0, 1fr);
+      gap: 0;
+      padding: 0;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(255, 91, 46, .04), transparent),
+        rgba(18, 28, 36, .96);
+    }
+
+    .date {
+      position: sticky;
+      top: 78px;
+      align-self: start;
+      min-height: 100%;
+      padding: 24px;
+      border-right: 1px solid var(--line);
+      color: rgba(244, 247, 244, .86);
+      font-size: 18px;
+      font-weight: 300;
+      letter-spacing: .06em;
+    }
+
+    .timeline {
+      display: grid;
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .event {
+      display: grid;
+      grid-template-columns: 86px minmax(0, 1fr);
+      gap: 16px;
+      padding: 22px 24px;
+      background: transparent;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .event:last-child {
+      border-bottom: 0;
+    }
+
+    .time {
+      color: var(--gold);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .contact-list .time {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 28px;
+      padding: 5px 10px;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .event h3 {
+      margin: 0;
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.35;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 9px;
+      color: rgba(244, 247, 244, .62);
+      font-size: 13px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 5px 10px;
+      border: 1px solid rgba(255, 91, 46, .28);
+      background: rgba(255, 91, 46, .12);
+      color: rgba(244, 247, 244, .88);
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      border-left: 1px solid var(--line);
+      border-top: 1px solid var(--line);
+    }
+
+    .contact-category {
+      margin-top: 0;
+    }
+
+    .contact-card,
+    .ski-card {
+      position: relative;
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      overflow: hidden;
+      padding: 28px;
+      border-top: 0;
+      border-left: 0;
+      background:
+        linear-gradient(180deg, rgba(12, 18, 24, .16), rgba(12, 18, 24, .90)),
+        var(--card-image, url("https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1000&q=84")) center / cover;
+    }
+
+    .contact-card:nth-child(3n),
+    .ski-card:nth-child(2n) {
+      background:
+        linear-gradient(180deg, rgba(12, 18, 24, .16), rgba(12, 18, 24, .90)),
+        var(--card-image, url("https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=1000&q=84")) center / cover;
+    }
+
+    .contact-card::before,
+    .ski-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, rgba(255, 91, 46, .18), transparent 36%),
+        linear-gradient(0deg, rgba(17, 26, 33, .86), transparent 46%);
+      pointer-events: none;
+    }
+
+    .contact-card > *,
+    .ski-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .ski-card {
+      justify-content: start;
+      background:
+        linear-gradient(135deg, rgba(255, 91, 46, .08), transparent 40%),
+        #172129;
+    }
+
+    .ski-card:nth-child(2n) {
+      background:
+        linear-gradient(135deg, rgba(255, 91, 46, .08), transparent 40%),
+        #172129;
+    }
+
+    .ski-card::before {
+      display: none;
+    }
+
+    .split .contact-card:nth-child(1),
+    .split .ski-card:nth-child(1) {
+      --card-image: url("https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1000&q=84");
+    }
+
+    .split .contact-card:nth-child(2),
+    .split .ski-card:nth-child(2) {
+      --card-image: url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1000&q=84");
+    }
+
+    .split .contact-card:nth-child(3) {
+      --card-image: url("https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1000&q=84");
+    }
+
+    .split .contact-card:nth-child(4) {
+      --card-image: url("https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=1000&q=84");
+    }
+
+    .contact-card h3,
+    .ski-card h3 {
+      margin: 0 0 14px;
+      color: var(--ink);
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 800;
+      line-height: 1.08;
+    }
+
+    .contact-card dl {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+    }
+
+    .contact-card dl > div {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 12px;
+    }
+
+    dt {
+      color: rgba(244, 247, 244, .62);
+      font-weight: 800;
+    }
+
+    dd {
+      margin: 0;
+    }
+
+    .ski-card p {
+      margin: 8px 0 0;
+      color: rgba(244, 247, 244, .76);
+      white-space: pre-line;
+    }
+
+    .contact-card .pill {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .prep-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      border-left: 1px solid var(--line);
+      border-top: 1px solid var(--line);
+      background: rgba(18, 28, 36, .96);
+    }
+
+    .prep-category {
+      padding: 26px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background:
+        linear-gradient(135deg, rgba(255, 91, 46, .08), transparent 42%),
+        rgba(18, 28, 36, .96);
+    }
+
+    .prep-category h3 {
+      margin: 0 0 16px;
+      color: var(--ink);
+      font-size: clamp(22px, 3vw, 30px);
+      line-height: 1.12;
+    }
+
+    .prep-category ul {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .prep-category li {
+      position: relative;
+      padding-left: 18px;
+      color: rgba(244, 247, 244, .78);
+      font-size: 15px;
+    }
+
+    .prep-category li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: .72em;
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+    }
+
+    @media (max-width: 760px) {
+      .hero {
+        width: 100%;
+        min-height: 560px;
+        margin: 0 auto 24px;
+        padding: 86px 24px 56px;
+      }
+
+      .hero::before {
+        width: calc(100% - 24px);
+        min-height: 48px;
+        font-size: 9px;
+        letter-spacing: .08em;
+      }
+
+      .hero::after {
+        inset: 0;
+      }
+
+      .hero-inner {
+        margin-top: 120px;
+      }
+
+      h1 {
+        font-size: clamp(36px, 13vw, 62px);
+        letter-spacing: .02em;
+      }
+
+      .nav-wrap,
+      main {
+        width: calc(100% - 24px);
+      }
+
+      .nav-wrap {
+        margin-bottom: 24px;
+      }
+
+      nav {
+        grid-template-columns: repeat(5, minmax(128px, 1fr));
+      }
+
+      .section-head {
+        display: block;
+        min-height: 220px;
+        padding: 24px;
+      }
+
+      .section-note {
+        margin-top: 10px;
+        text-align: left;
+      }
+
+      .summary-grid,
+      .split,
+      .prep-list {
+        grid-template-columns: 1fr;
+      }
+
+      .metric {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .day-tabs,
+      .contact-tabs {
+        grid-template-columns: repeat(6, minmax(92px, 1fr));
+      }
+
+      .day-group {
+        grid-template-columns: 1fr;
+      }
+
+      .timeline {
+        grid-column: 1;
+        grid-row: auto;
+      }
+
+      .date {
+        position: static;
+        min-height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .event {
+        grid-template-columns: 64px minmax(0, 1fr);
+        padding: 18px;
+      }
+
+      .time {
+        white-space: normal;
+      }
+
+      .contact-card dl > div {
+        grid-template-columns: 1fr;
+        gap: 2px;
+      }
+
+      .contact-card,
+      .ski-card {
+        min-height: 240px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">2026 New Zealand Ski Trip</p>
+      <h1>2026 紐西蘭滑雪行程</h1>
+      <p>8 月 8 日至 8 月 19 日，從台北出發，串起 Wanaka、Queenstown、Cardrona 與 The Remarkables 的雪季旅程。</p>
+    </div>
+  </header>
+
+  <div class="nav-wrap">
+    <nav aria-label="主要分類" role="tablist">
+      <button type="button" role="tab" aria-selected="true" aria-controls="itinerary" data-tab="itinerary">行程表</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="contacts" data-tab="contacts">聯絡資訊</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="ski-passes" data-tab="ski-passes">如何購買雪票</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="preparation" data-tab="preparation">行前準備事項</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="costs" data-tab="costs">費用項目</button>
+    </nav>
+  </div>
+
+  <main>
+    <section id="itinerary" class="tab-panel" role="tabpanel">
+      <div class="section-head">
+        <h2>行程表</h2>
+        <p class="section-note">出發：08/08；Wanaka：08/09 - 08/12；Queenstown：08/13 - 08/19</p>
+      </div>
+
+      <div class="day-tabs" aria-label="選擇行程日期" role="tablist">
+        <button type="button" role="tab" aria-selected="true" aria-controls="day-0808" data-day-tab="day-0808">8/8 日</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="day-0809" data-day-tab="day-0809">8/9 日</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="day-0810" data-day-tab="day-0810">8/10 一</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="day-0811" data-day-tab="day-0811">8/11 二</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="day-0812" data-day-tab="day-0812">8/12 三</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="day-0813" data-day-tab="day-0813">8/13 四</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="day-0814" data-day-tab="day-0814">8/14 五</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="day-0815" data-day-tab="day-0815">8/15 六</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="day-0816" data-day-tab="day-0816">8/16 日</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="day-0817" data-day-tab="day-0817">8/17 一</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="day-0818" data-day-tab="day-0818">8/18 二</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="day-0819" data-day-tab="day-0819">8/19 三</button>
+      </div>
+
+      <div class="day-group" id="day-0808" role="tabpanel" data-day="day-0808">
+        <div class="date">Aug.8（日）</div>
+        <div class="timeline">
+          <article class="event"><div class="time">18:35</div><div><h3>桃園國際機場 T2 出發</h3></div></article>
+        </div>
+      </div>
+
+      <div class="day-group" id="day-0809" role="tabpanel" data-day="day-0809" hidden>
+        <div class="date">Aug.9（日）</div>
+        <div class="timeline">
+          <article class="event"><div class="time">12:25</div><div><h3>奧克蘭機場 / 轉機時間 3HR</h3></div></article>
+          <article class="event"><div class="time">14:20</div><div><h3>抵達皇后鎮機場</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=%E7%9A%87%E5%90%8E%E9%8E%AE%E5%9C%8B%E9%9A%9B%E6%A9%9F%E5%A0%B4">皇后鎮國際機場</a></div></div></article>
+          <article class="event"><div class="time">16:00</div><div><h3>租車取車</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=A%20Rentals%20NZ%20Limited">A Rentals NZ Limited</a><span class="pill">08:30 - 19:00</span><span class="pill">車程 1 小時</span></div></div></article>
+          <article class="event"><div class="time">17:30</div><div><h3>Relaxing retreat by the river 住宿 check in</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Relaxing%20retreat%20by%20the%20river">地圖</a></div></div></article>
+          <article class="event"><div class="time">18:00</div><div><h3>超市採買、晚餐與早餐準備</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=New%20World%20Three%20Parks">New World Three Parks</a><span class="pill">07:00 - 22:00</span></div></div></article>
+        </div>
+      </div>
+
+      <div class="day-group" id="day-0810" role="tabpanel" data-day="day-0810" hidden>
+        <div class="date">Aug.10（一）</div>
+        <div class="timeline">
+          <article class="event"><div class="time">09:00</div><div><h3>滑雪，預計 5 - 6 小時</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Cardrona%20Alpine%20Resort">Cardrona Alpine Resort</a><span class="pill">08:15 出發</span><span class="pill">09:00 - 16:00</span><span class="pill">車程 45 分鐘</span></div></div></article>
+          <article class="event"><div class="time">15:00</div><div><h3>超市採買</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=New%20World%20Three%20Parks">New World Three Parks</a><span class="pill">車程 40 分鐘</span></div></div></article>
+          <article class="event"><div class="time">晚上</div><div><h3>住宿處料理晚餐</h3></div></article>
+        </div>
+      </div>
+
+      <div class="day-group" id="day-0811" role="tabpanel" data-day="day-0811" hidden>
+        <div class="date">Aug.11（二）</div>
+        <div class="timeline">
+          <article class="event"><div class="time">09:15</div><div><h3>冰川健行，預計 3 小時</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Mount%20Cook%20Airport">Mount Cook Airport</a><span class="pill">06:30 出發</span><span class="pill">車程 2.5 小時</span></div></div></article>
+          <article class="event"><div class="time">午餐</div><div><h3>鮭魚與午餐點</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Mt%20Cook%20Alpine%20Salmon%20Shop">Mt Cook Alpine Salmon Shop</a><a class="pill" href="https://www.google.com/maps/search/?api=1&query=High%20Country%20Salmon">High Country Salmon</a></div></div></article>
+          <article class="event"><div class="time">下午</div><div><h3>瓦納卡湖與孤獨的樹</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=That%20W%C4%81naka%20Tree">That Wanaka Tree</a></div></div></article>
+          <article class="event"><div class="time">18:00</div><div><h3>晚餐：炸雞漢堡</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Firebird%20Wanaka">Firebird</a><span class="pill">12:00 - 22:00</span></div></div></article>
+        </div>
+      </div>
+
+      <div class="day-group" id="day-0812" role="tabpanel" data-day="day-0812" hidden>
+        <div class="date">Aug.12（三）</div>
+        <div class="timeline">
+          <article class="event"><div class="time">09:00</div><div><h3>滑雪，預計 5 - 6 小時</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Cardrona%20Alpine%20Resort">Cardrona Alpine Resort</a><span class="pill">08:15 出發</span><span class="pill">09:00 - 16:00</span></div></div></article>
+          <article class="event"><div class="time">晚上</div><div><h3>住宿處料理晚餐</h3></div></article>
+          <article class="event"><div class="time">夜間</div><div><h3>出門看極光</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Eely%20Point%20Reserve">Eely Point Reserve</a></div></div></article>
+        </div>
+      </div>
+
+      <div class="day-group" id="day-0813" role="tabpanel" data-day="day-0813" hidden>
+        <div class="date">Aug.13（四）</div>
+        <div class="timeline">
+          <article class="event"><div class="time">10:00</div><div><h3>Relaxing retreat by the river 住宿 check out</h3></div></article>
+          <article class="event"><div class="time">早餐</div><div><h3>Scroggin Coffee and Eatery</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Scroggin%20Coffee%20and%20Eatery">地圖</a><span class="pill">07:00 - 15:00</span></div></div></article>
+          <article class="event"><div class="time">沿路</div><div><h3>Crown Range Road 景點</h3></div></article>
+          <article class="event"><div class="time">採買</div><div><h3>PAK'nSAVE Queenstown</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=PAK%27nSAVE%20Queenstown">地圖</a><span class="pill">07:00 - 22:00</span></div></div></article>
+          <article class="event"><div class="time">入住</div><div><h3>Alpine Escape 住宿 check in</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=643%20Frankton%20Road%20Queenstown">643 Frankton Road</a></div></div></article>
+        </div>
+      </div>
+
+      <div class="day-group" id="day-0814" role="tabpanel" data-day="day-0814" hidden>
+        <div class="date">Aug.14（五）</div>
+        <div class="timeline">
+          <article class="event"><div class="time">09:00</div><div><h3>滑雪，預計 5 - 6 小時</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=The%20Remarkables">The Remarkables</a><span class="pill">08:30 出發</span><span class="pill">09:00 - 16:00</span><span class="pill">車程 30 分鐘</span></div></div></article>
+        </div>
+      </div>
+
+      <div class="day-group" id="day-0815" role="tabpanel" data-day="day-0815" hidden>
+        <div class="date">Aug.15（六）</div>
+        <div class="timeline">
+          <article class="event"><div class="time">09:00</div><div><h3>滑雪，預計 5 - 6 小時</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=The%20Remarkables">The Remarkables</a><span class="pill">08:30 出發</span><span class="pill">09:00 - 16:00</span><span class="pill">車程 30 分鐘</span></div></div></article>
+          <article class="event"><div class="time">晚餐</div><div><h3>Flame Bar & Grill</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Flame%20Bar%20%26%20Grill%20Queenstown">地圖</a><span class="pill">12:00 - 22:00</span></div></div></article>
+        </div>
+      </div>
+
+      <div class="day-group" id="day-0816" role="tabpanel" data-day="day-0816" hidden>
+        <div class="date">Aug.16（日）</div>
+        <div class="timeline">
+          <article class="event"><div class="time">11:00</div><div><h3>午餐：Fergburger</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Fergburger">地圖</a><span class="pill">07:00 - 14:30</span></div></div></article>
+          <article class="event"><div class="time">下午</div><div><h3>Skyline Luge</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Skyline%20Luge%20Queenstown">地圖</a><span class="pill">10:00 - 19:00</span></div></div></article>
+          <article class="event"><div class="time">之後</div><div><h3>皇后鎮逛街</h3></div></article>
+        </div>
+      </div>
+
+      <div class="day-group" id="day-0817" role="tabpanel" data-day="day-0817" hidden>
+        <div class="date">Aug.17（一）</div>
+        <div class="timeline">
+          <article class="event"><div class="time">早餐</div><div><h3>The Boat Shed Cafe</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=The%20Boat%20Shed%20Cafe%20Queenstown">地圖</a><span class="pill">08:00 - 15:00</span></div></div></article>
+          <article class="event"><div class="time">白天</div><div><h3>鹿園高地</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Deer%20Park%20Heights%20Queenstown">Deer Park Heights Queenstown</a><span class="pill">08:00 - 18:00</span></div></div></article>
+        </div>
+      </div>
+
+      <div class="day-group" id="day-0818" role="tabpanel" data-day="day-0818" hidden>
+        <div class="date">Aug.18（二）</div>
+        <div class="timeline">
+          <article class="event"><div class="time">10:00</div><div><h3>Alpine Escape 住宿 check out</h3></div></article>
+          <article class="event"><div class="time">15:00</div><div><h3>Holiday Inn 住宿 check in</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Holiday%20Inn%20Queenstown%20Remarkables%20Park%20by%20IHG">地圖</a></div></div></article>
+          <article class="event"><div class="time">16:00</div><div><h3>租車還車</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=A%20Rentals%20NZ%20Limited">A Rentals NZ Limited</a></div></div></article>
+        </div>
+      </div>
+
+      <div class="day-group" id="day-0819" role="tabpanel" data-day="day-0819" hidden>
+        <div class="date">Aug.19（三）</div>
+        <div class="timeline">
+          <article class="event"><div class="time">05:00</div><div><h3>前往皇后鎮機場</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=%E7%9A%87%E5%90%8E%E9%8E%AE%E5%9C%8B%E9%9A%9B%E6%A9%9F%E5%A0%B4">皇后鎮國際機場</a></div></div></article>
+          <article class="event"><div class="time">10:15</div><div><h3>奧克蘭機場 / 轉機時間 1H25</h3></div></article>
+          <article class="event"><div class="time">19:40</div><div><h3>香港機場 T1 / 轉機時間 1H55</h3></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="contacts" class="tab-panel" role="tabpanel" hidden>
+      <div class="section-head">
+        <h2>聯絡資訊</h2>
+        <p class="section-note">住宿、租車、雪場、超市、景點、餐廳</p>
+      </div>
+
+      <div class="day-group contact-list">
+        <div class="date">聯絡清單</div>
+        <div class="timeline">
+          <article class="event"><div class="time">住宿</div><div><h3>Relaxing retreat by the river</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Relaxing%20retreat%20by%20the%20river">地圖</a><span class="pill">08/09 15:00 入住，08/13 10:00 退房</span></div></div></article>
+          <article class="event"><div class="time">住宿</div><div><h3>Alpine Escape</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=643%20Frankton%20Road%20Queenstown">地圖</a><span class="pill">08/13 15:00 入住，08/18 10:00 退房</span></div></div></article>
+          <article class="event"><div class="time">住宿</div><div><h3>Holiday Inn</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Holiday%20Inn%20Queenstown%20Remarkables%20Park%20by%20IHG">地圖</a><span class="pill">08/18 15:00 入住，08/19 10:00 退房</span></div></div></article>
+          <article class="event"><div class="time">租車</div><div><h3>A Rentals NZ Limited</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=A%20Rentals%20NZ%20Limited">地圖</a><span class="pill">08:30 - 19:00</span></div></div></article>
+          <article class="event"><div class="time">雪場</div><div><h3>Cardrona Alpine Resort</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Cardrona%20Alpine%20Resort">地圖</a><span class="pill">08:30 - 16:00</span></div></div></article>
+          <article class="event"><div class="time">雪場</div><div><h3>The Remarkables</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=The%20Remarkables">地圖</a><span class="pill">09:00 - 16:00</span></div></div></article>
+          <article class="event"><div class="time">超市</div><div><h3>New World Three Parks</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=New%20World%20Three%20Parks">地圖</a><span class="pill">07:00 - 22:00</span></div></div></article>
+          <article class="event"><div class="time">超市</div><div><h3>PAK'nSAVE Queenstown</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=PAK%27nSAVE%20Queenstown">地圖</a><span class="pill">07:00 - 22:00</span></div></div></article>
+          <article class="event"><div class="time">景點</div><div><h3>Mount Cook Airport</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Mount%20Cook%20Airport">地圖</a><span class="pill">未提供</span></div></div></article>
+          <article class="event"><div class="time">景點</div><div><h3>That Wanaka Tree</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=That%20W%C4%81naka%20Tree">地圖</a><span class="pill">未提供</span></div></div></article>
+          <article class="event"><div class="time">景點</div><div><h3>Eely Point Reserve</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Eely%20Point%20Reserve">地圖</a><span class="pill">未提供</span></div></div></article>
+          <article class="event"><div class="time">景點</div><div><h3>Crown Range Road</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Crown%20Range%20Road%20New%20Zealand">地圖</a><span class="pill">未提供</span></div></div></article>
+          <article class="event"><div class="time">景點</div><div><h3>Skyline Luge</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Skyline%20Luge%20Queenstown">地圖</a><span class="pill">10:00 - 19:00</span></div></div></article>
+          <article class="event"><div class="time">景點</div><div><h3>Deer Park Heights Queenstown</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Deer%20Park%20Heights%20Queenstown">地圖</a><span class="pill">08:00 - 18:00</span></div></div></article>
+          <article class="event"><div class="time">景點</div><div><h3>皇后鎮國際機場</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=%E7%9A%87%E5%90%8E%E9%8E%AE%E5%9C%8B%E9%9A%9B%E6%A9%9F%E5%A0%B4">地圖</a><span class="pill">未提供</span></div></div></article>
+          <article class="event"><div class="time">餐廳</div><div><h3>Mt Cook Alpine Salmon Shop</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Mt%20Cook%20Alpine%20Salmon%20Shop">地圖</a><span class="pill">未提供</span></div></div></article>
+          <article class="event"><div class="time">餐廳</div><div><h3>High Country Salmon</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=High%20Country%20Salmon">地圖</a><span class="pill">未提供</span></div></div></article>
+          <article class="event"><div class="time">餐廳</div><div><h3>Firebird</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Firebird%20Wanaka">地圖</a><span class="pill">12:00 - 22:00</span></div></div></article>
+          <article class="event"><div class="time">餐廳</div><div><h3>Scroggin Coffee and Eatery</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Scroggin%20Coffee%20and%20Eatery">地圖</a><span class="pill">07:00 - 15:00</span></div></div></article>
+          <article class="event"><div class="time">餐廳</div><div><h3>Flame Bar &amp; Grill</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Flame%20Bar%20%26%20Grill%20Queenstown">地圖</a><span class="pill">12:00 - 22:00</span></div></div></article>
+          <article class="event"><div class="time">餐廳</div><div><h3>Fergburger</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Fergburger">地圖</a><span class="pill">07:00 - 14:30</span></div></div></article>
+          <article class="event"><div class="time">餐廳</div><div><h3>The Boat Shed Cafe</h3><div class="meta"><a class="pill" href="https://www.google.com/maps/search/?api=1&query=The%20Boat%20Shed%20Cafe%20Queenstown">地圖</a><span class="pill">08:00 - 15:00</span></div></div></article>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="ski-passes" class="tab-panel" role="tabpanel" hidden>
+      <div class="section-head">
+        <h2>如何購買雪票</h2>
+      </div>
+
+      <div class="split">
+        <article class="ski-card">
+          <h3>Cardrona Alpine Resort</h3>
+          <p>營業時間：08:30 - 16:00
+購票：Cardrona / Treble Cone 屬於同一官方集團，共用訂票系統。進入官網後點 Passes，選擇 Lift Passes；若需要租雪板和雪鞋，可直接選 Lift Pass & Rental Packages。
+取卡：線上刷卡後會收到 QR Code，可到山上 Ticketing Office 換卡；更推薦先在鎮上的 Kiosk 掃碼印出 MyCard RFID。
+Wanaka 取卡處：50 Cardrona Valley Road, Wanaka
+Queenstown 取卡處：37 Camp Street, Queenstown</p>
+          <div class="meta">
+            <a class="pill" href="https://www.cardrona.com/winter/passes/">我要購票</a>
+            <a class="pill" href="https://www.google.com/maps/search/?api=1&query=Cardrona%20Alpine%20Resort">雪場地圖</a>
+            <a class="pill" href="https://www.google.com/maps/search/?api=1&query=50%20Cardrona%20Valley%20Road%20Wanaka">Wanaka 取卡</a>
+            <a class="pill" href="https://www.google.com/maps/search/?api=1&query=37%20Camp%20Street%20Queenstown">Queenstown 取卡</a>
+          </div>
+        </article>
+        <article class="ski-card">
+          <h3>The Remarkables</h3>
+          <p>營業時間：09:00 - 16:00
+說明：The Remarkables、Coronet Peak、Mt Hutt 可使用 NZ Superpass，不滑雪時也可換餐廳或活動。
+取卡：線上購買後會收到 QR Code。建議滑雪前一天晚上先到 Queenstown 市區 Snow Centre 領取 MyPass Card，避開早上雪場排隊人潮。
+Queenstown Snow Centre：25 Shotover Street, Queenstown</p>
+          <div class="meta">
+            <a class="pill" href="https://www.nzsuperpass.com/the-pass">我要購票</a>
+            <a class="pill" href="https://www.google.com/maps/search/?api=1&query=The%20Remarkables">雪場地圖</a>
+            <a class="pill" href="https://www.google.com/maps/search/?api=1&query=25%20Shotover%20Street%20Queenstown">Snow Centre</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+
+
+    <section id="preparation" class="tab-panel" role="tabpanel" hidden>
+      <div class="section-head">
+        <h2>行前準備事項</h2>
+        <p class="section-note">出發前確認文件、付款、裝備與手機網路</p>
+      </div>
+
+      <div class="prep-list">
+        <article class="prep-category">
+          <h3>01 證件與入境手續</h3>
+          <ul>
+            <li>確認護照姓名與機票完全一致</li>
+            <li>確認護照效期：建議離開紐西蘭後仍至少有 3 個月效期</li>
+            <li>已取得 NZeTA，每位旅客各自申請，兒童也需要</li>
+            <li>NZeTA 官方建議至少預留 72 小時，建議提早數週完成</li>
+            <li>已支付適用的 International Visitor Conservation and Tourism Levy（IVL）</li>
+            <li>已備妥回程或續程機票</li>
+            <li>已備妥住宿、行程與財力證明，以備航空公司或移民官詢問</li>
+            <li>護照、NZeTA、機票、住宿及保險資料存成離線版本，並另做雲端備份</li>
+            <li>出發前 24 小時內完成免費 NZTD 入境申報，每位旅客都要填</li>
+          </ul>
+        </article>
+        <article class="prep-category">
+          <h3>02 生物安全與海關申報</h3>
+          <ul>
+            <li>最重要原則：不確定就申報</li>
+            <li>逐一檢查手提與托運行李中的所有食品</li>
+            <li>零食、泡麵、茶葉、咖啡、調味料、肉類、蛋、乳製品、蜂蜜、堅果或中藥材需誠實申報</li>
+            <li>種子、乾燥花、木／竹製品、羽毛、貝殼等動植物製品需申報</li>
+            <li>使用過的登山鞋、帳篷、登山杖、露營、釣魚、潛水或高爾夫用品需清洗乾淨並申報</li>
+            <li>鞋底與戶外裝備不可有泥土、草籽或植物碎屑，且放在容易取出檢查的位置</li>
+            <li>不要把飛機上的水果、三明治或其他食物帶下飛機</li>
+            <li>若抵達時仍不確定，投入檢疫棄置箱或主動詢問檢疫人員</li>
+            <li>確認菸酒、現金、藥品及高價物品是否達到海關申報門檻</li>
+          </ul>
+        </article>
+        <article class="prep-category">
+          <h3>03 保險與健康</h3>
+          <ul>
+            <li>已投保海外旅遊保險，涵蓋海外醫療與緊急後送</li>
+            <li>確認班機延誤／取消、行李損失與租車自負額保障</li>
+            <li>滑雪、跳傘、多日健行等特殊活動已納入保障範圍</li>
+            <li>處方藥保留原包裝，並攜帶英文處方或醫師證明</li>
+            <li>一般處方藥未超過 3 個月用量；管制藥品未超過 1 個月並已申報</li>
+            <li>含偽麻黃鹼的感冒藥已確認規定，並備妥處方及申報資料</li>
+            <li>保單號碼、慢性病與過敏資訊已提供給同行者</li>
+            <li>已準備個人常用藥、暈車藥、防曬用品與簡易急救包</li>
+          </ul>
+        </article>
+        <article class="prep-category">
+          <h3>04 自駕準備</h3>
+          <ul>
+            <li>已攜帶有效的台灣駕照正本</li>
+            <li>已辦妥國際駕照或紐西蘭認可的英文譯本，國際駕照須與台灣駕照正本一起攜帶</li>
+            <li>確認租車駕駛人、年齡限制、押金、保險與自負額</li>
+            <li>確認信用卡持卡人與主要駕駛人規定</li>
+            <li>確認跨島、渡輪、異地還車與未鋪裝道路限制</li>
+            <li>熟悉左側行駛、圓環讓車、單線橋與速限規則</li>
+            <li>每日行車時間留有餘裕，不只依照地圖估算時間</li>
+            <li>冬季或前往南島山區時，確認雪鏈、冬季輪胎與道路封閉資訊</li>
+          </ul>
+        </article>
+        <article class="prep-category">
+          <h3>05 金錢、通訊與電力</h3>
+          <ul>
+            <li>準備可海外交易的 Visa／Mastercard，並確認海外交易功能</li>
+            <li>確認信用卡海外手續費與租車押金額度</li>
+            <li>準備少量紐幣現金，偏遠地區另留備用</li>
+            <li>已購買 eSIM／SIM 卡或開通漫遊</li>
+            <li>已下載離線地圖與重要預約資料</li>
+            <li>準備紐澳規格 Type I 八字扁腳轉接頭（230V、50Hz）</li>
+            <li>行動電源放在隨身行李，不放托運行李</li>
+          </ul>
+        </article>
+        <article class="prep-category">
+          <h3>06 衣物與個人裝備</h3>
+          <ul>
+            <li>防水、防風外套</li>
+            <li>保暖中層或輕羽絨外套</li>
+            <li>快乾衣物與可分層穿著的內層</li>
+            <li>好走、防滑且已穿習慣的鞋</li>
+            <li>帽子、太陽眼鏡與高係數防曬乳</li>
+            <li>水壺、小型雨具與個人盥洗用品</li>
+            <li>冬季加帶保暖帽、手套、發熱層及雪地用品</li>
+            <li>健行者準備頭燈、備用食物、急救包與離線步道資料</li>
+            <li>進入無訊號偏遠步道時，評估租用個人定位求救器（PLB）</li>
+          </ul>
+        </article>
+        <article class="prep-category">
+          <h3>07 訂位與行程確認</h3>
+          <ul>
+            <li>國際／國內航班與行李額度已確認</li>
+            <li>住宿、租車、渡輪及接送已確認</li>
+            <li>米佛峽灣、庫克山、Great Walk、冰河、觀星等熱門活動已預訂</li>
+            <li>出發前再次查詢景點開放、道路施工、氣象與步道警示</li>
+            <li>跨城移動已預留天候、封路與渡輪延誤時間</li>
+            <li>已將完整行程與緊急聯絡方式提供給家人</li>
+            <li>已記下紐西蘭警察、消防與救護車緊急電話：111</li>
+          </ul>
+        </article>
+        <article class="prep-category">
+          <h3>08 出門前最後確認</h3>
+          <ul>
+            <li>護照</li>
+            <li>NZeTA 核准資料</li>
+            <li>NZTD 已提交</li>
+            <li>機票／回程票</li>
+            <li>旅遊保險</li>
+            <li>信用卡／現金</li>
+            <li>手機／充電器</li>
+            <li>轉接頭</li>
+            <li>處方藥文件</li>
+            <li>台灣駕照／國際駕照</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+
+
+    <section id="costs" class="tab-panel" role="tabpanel" hidden>
+      <div class="section-head">
+        <h2>費用項目</h2>
+      </div>
+
+      <div class="summary-grid" aria-label="費用摘要">
+        <div class="metric"><span>個人預估總計</span><strong>NT$84,149</strong></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>分類</th>
+              <th>項目</th>
+              <th>購買說明</th>
+              <th>個人均攤</th>
+              <th>4 人總額 / 紐幣</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>機票</td>
+              <td>去程：桃園 T2 - 奧克蘭 - 皇后鎮</td>
+              <td></td>
+              <td class="amount">NT$36,616</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>機票</td>
+              <td>回程：皇后鎮 - 奧克蘭 - 香港 - 桃園 T2</td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>住宿</td>
+              <td>Wanaka</td>
+              <td></td>
+              <td class="amount">NT$7,251</td>
+              <td>NT$29,004</td>
+            </tr>
+            <tr>
+              <td>住宿</td>
+              <td>Queenstown</td>
+              <td></td>
+              <td class="amount">NT$13,344</td>
+              <td>NT$53,377</td>
+            </tr>
+            <tr>
+              <td>住宿</td>
+              <td>Airport</td>
+              <td></td>
+              <td class="amount">NT$2,046</td>
+              <td>NT$8,185 / NZ$448</td>
+            </tr>
+            <tr>
+              <td>租車</td>
+              <td>A Rentals NZ Limited</td>
+              <td></td>
+              <td class="amount">NT$2,992</td>
+              <td>NT$11,967 / NZ$655</td>
+            </tr>
+            <tr>
+              <td>其他</td>
+              <td>eSIM</td>
+              <td><a class="pill" href="https://www.kkday.com/zh-tw/product/168236?cid=12549">線上購買</a></td>
+              <td class="amount">NT$1,100</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>其他</td>
+              <td>紐西蘭簽證</td>
+              <td><a class="pill" href="https://reesetravel.com/nz-visa/">申請教學</a></td>
+              <td class="amount">NT$2,138</td>
+              <td>NZ$117</td>
+            </tr>
+            <tr>
+              <td>其他</td>
+              <td>Skyline Luge</td>
+              <td></td>
+              <td class="amount">NT$1,571</td>
+              <td>NT$1,571 / NZ$86</td>
+            </tr>
+            <tr>
+              <td>其他</td>
+              <td>冰川健行</td>
+              <td></td>
+              <td class="amount">NT$17,091</td>
+              <td>NT$68,364</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+  </main>
+  <script>
+    const pageButtons = [...document.querySelectorAll("[data-tab]")];
+    const pagePanels = [...document.querySelectorAll(".tab-panel")];
+    const dayButtons = [...document.querySelectorAll("[data-day-tab]")];
+    const dayPanels = [...document.querySelectorAll("[data-day]")];
+
+    function showPage(pageId, updateHash = true) {
+      const fallback = pagePanels.some((panel) => panel.id === pageId) ? pageId : "itinerary";
+      pagePanels.forEach((panel) => {
+        panel.hidden = panel.id !== fallback;
+      });
+      pageButtons.forEach((button) => {
+        button.setAttribute("aria-selected", String(button.dataset.tab === fallback));
+      });
+      if (updateHash) {
+        history.replaceState(null, "", `#${fallback}`);
+      }
+      window.scrollTo({ top: document.querySelector(".nav-wrap").offsetTop, behavior: "smooth" });
+    }
+
+    function showDay(dayId) {
+      const fallback = dayPanels.some((panel) => panel.id === dayId) ? dayId : "day-0808";
+      dayPanels.forEach((panel) => {
+        panel.hidden = panel.id !== fallback;
+      });
+      dayButtons.forEach((button) => {
+        button.setAttribute("aria-selected", String(button.dataset.dayTab === fallback));
+      });
+    }
+
+    pageButtons.forEach((button) => {
+      button.addEventListener("click", () => showPage(button.dataset.tab));
+    });
+
+    dayButtons.forEach((button) => {
+      button.addEventListener("click", () => showDay(button.dataset.dayTab));
+    });
+
+    showPage(location.hash.replace("#", "") || "itinerary", false);
+    showDay("day-0808");
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js");
+      });
+    }
+  </script>
+</body>
+</html>

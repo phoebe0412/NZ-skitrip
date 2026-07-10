@@ -1,0 +1,18 @@
+{
+  "name": "2026 紐西蘭滑雪行程",
+  "short_name": "NZ Ski 2026",
+  "description": "2026 紐西蘭滑雪行程網頁 App，包含行程表、聯絡資訊與費用。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111a21",
+  "theme_color": "#111a21",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
